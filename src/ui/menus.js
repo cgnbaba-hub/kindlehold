@@ -201,16 +201,25 @@ export function createMenus({ root, settings, onSettingsChange, graphicsInfo = (
       ['hard', 'Hard', 'Larger, faster raids with siege engines from the second raid. Rustfang troops have +10% health (documented AI advantage).', 'reaver', ['Starting goods ×0.8', 'First raid: 11 raiders', 'Plunderers from minute 6']],
     ];
     const list = h('div.diff-list.cards', { role: 'radiogroup', 'aria-label': 'Difficulty' });
+    // A click only selects; the explicit Start button begins the game with the marked choice.
+    let chosen = opts.some((o) => o[0] === settings.difficulty) ? settings.difficulty : 'normal';
     for (const [id, name, desc, ic, facts] of opts) {
-      const b = h('button.diff', { type: 'button', role: 'radio', 'aria-checked': settings.difficulty === id ? 'true' : 'false' }, [icon(ic, 'icon diff-ic'), h('strong', { text: name }), h('span', { text: desc }), h('ul.diff-facts', {}, facts.map((f) => h('li', { text: f })))]);
-      b.addEventListener('click', () => { settings.difficulty = id; onSettingsChange(settings); onPick(id); });
+      const b = h('button.diff', { type: 'button', role: 'radio', 'aria-checked': chosen === id ? 'true' : 'false' }, [icon(ic, 'icon diff-ic'), h('strong', { text: name }), h('span', { text: desc }), h('ul.diff-facts', {}, facts.map((f) => h('li', { text: f })))]);
+      b.addEventListener('click', () => {
+        chosen = id;
+        for (const o of list.children) o.setAttribute('aria-checked', o === b ? 'true' : 'false');
+      });
       list.append(b);
     }
-    return show(screen('sub-menu', [backdrop(), h('div.menu-card.wide', {}, [
+    const start = menuButton('Start', () => { settings.difficulty = chosen; onSettingsChange(settings); onPick(chosen); }, { primary: true });
+    const el = show(screen('sub-menu', [backdrop(), h('div.menu-card.wide', {}, [
       h('h2', { text: scenario.chapter ? `Chapter ${scenario.chapter}: ${scenario.title}` : scenario.title }),
       h('p.lore', { text: scenario.blurb }),
-      h('h3', { text: 'Choose difficulty' }), list, menuButton('Back', onBack),
+      h('h3', { text: 'Choose difficulty' }), list, h('div.setup-actions', {}, [menuButton('Back', onBack), start]),
     ])], { onEsc: onBack }));
+    // focus the marked card so the focus ring and the selection never disagree
+    list.querySelector('[aria-checked="true"]')?.focus();
+    return el;
   }
 
   function slotLabel(s) {
