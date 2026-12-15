@@ -618,15 +618,20 @@ export function createHud({ root, session, input, settings, actions, tips = true
   const resHistory = [];
   unsub.push(bus.on(EV.RESOURCE_CHANGED, (d) => { if (d.owner === PLAYER) resHistory.push({ tick: world().tick, res: d.res, delta: d.delta }); }));
   unsub.push(bus.on(EV.COMMAND_REJECTED, (d) => { if (!sim.commandOwner || sim.commandOwner === PLAYER) toast(d.reason, 'warn'); }));
+  /** Jump the camera to an event and ring the spot on the ground (red for danger, gold otherwise). */
+  function lookAt(x, z, level) {
+    session.rc.rts.focus(x, z);
+    if (session.marker) { session.marker(level === 'danger' ? 'attack' : 'rally', x, z); setTimeout(() => session.marker && session.marker(level === 'danger' ? 'attack' : 'rally', x, z), 450); }
+  }
   unsub.push(bus.on(EV.ALERT, (d) => {
     if (d.owner && d.owner !== PLAYER) return;
     const kind = d.level === 'danger' ? 'alertDanger' : d.level === 'warn' ? 'alertWarn' : d.level === 'success' ? 'alertSuccess' : 'alertInfo';
     const li = h(`li.alert.alert-${d.level}`, {}, [icon(kind, 'icon icon-sm'), h('span', { text: d.text })]);
     if (d.x !== undefined) {
       li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('data-tip', 'Click to look');
-      const go = () => session.rc.rts.focus(d.x, d.z);
+      const go = () => lookAt(d.x, d.z, d.level);
       li.addEventListener('click', go);
-      li.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       if (d.level === 'danger' || d.level === 'warn') minimap.ping(d.x, d.z, d.level);
     }
     alerts.prepend(li);
@@ -651,7 +656,7 @@ export function createHud({ root, session, input, settings, actions, tips = true
       const li = h('li.alert.alert-danger', { tabIndex: 0, role: 'button', 'data-tip': 'Click to look' }, [icon('alertDanger', 'icon icon-sm'), span]);
       loss = { li, span, n: 1, t: now, x: d.x, z: d.z, soldier };
       const at = loss;
-      const go = () => session.rc.rts.focus(at.x, at.z);
+      const go = () => lookAt(at.x, at.z, 'danger');
       li.addEventListener('click', go);
       li.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
       alerts.prepend(li);
@@ -794,6 +799,12 @@ export function createHud({ root, session, input, settings, actions, tips = true
           if (studied.length) selPanel.append(h('div.sel-row.small.muted', { text: `Studied: ${studied.join(', ')}` }));
           // treasury: tax level and the next payday
           const f = paydayForecast(w, PLAYER);
+          // taxes, rations and idle hands are folded away at the start (the defaults are fine);
+          // they open by themselves after five minutes, or whenever the player opens them
+          const policy = h('details.keep-policy', {}, [h('summary', { text: 'Town policy: taxes, rations, idle hands' })]);
+          policy.open = policyOpen == null ? w.tick >= 5 * 1200 : policyOpen;
+          policy.addEventListener('toggle', () => { policyOpen = policy.open; });
+          selPanel.append(policy);
           const taxRow = h('div.tax-row', { role: 'group', 'aria-label': 'Tax level' }, [h('span', { text: 'Taxes' })]);
           TAX_LEVELS.forEach((lvl, i) => {
             // what the level means for this town, not only per head
@@ -802,7 +813,7 @@ export function createHud({ root, session, input, settings, actions, tips = true
             b.addEventListener('click', () => { input.issue({ type: 'setTax', level: i }); setTimeout(() => { dirtySel = true; }, 120); });
             taxRow.append(b);
           });
-          selPanel.append(taxRow);
+          policy.append(taxRow);
           const rationRow = h('div.tax-row', { role: 'group', 'aria-label': 'Rations' }, [h('span', { text: 'Rations' })]);
           const eaters = Math.max(0, p.pop - asleepCount(w, PLAYER));
           const food = Math.floor(p.res.provisions) + Math.floor(p.res.bread || 0) * BREAD_PORTIONS + mealsInStock(w, PLAYER);
@@ -814,7 +825,7 @@ export function createHud({ root, session, input, settings, actions, tips = true
             b.addEventListener('click', () => { input.issue({ type: 'setRations', level: i }); setTimeout(() => { dirtySel = true; }, 120); });
             rationRow.append(b);
           });
-          selPanel.append(rationRow);
+          policy.append(rationRow);
           // idle labourers fell trees and cut stone on their own while the store runs short
           const rules = autoGatherRules(w);
           const auto = !!rules && p.autoGather !== false;
@@ -827,7 +838,7 @@ export function createHud({ root, session, input, settings, actions, tips = true
             b.addEventListener('click', () => { if (off) { toast(tip, 'warn'); return; } input.issue({ type: 'setAutoGather', on }); setTimeout(() => { dirtySel = true; }, 120); });
             gatherRow.append(b);
           });
-          selPanel.append(gatherRow);
+          policy.append(gatherRow);
           if ((p.feastUntil || 0) > w.tick) selPanel.append(h('div.sel-row.small', { text: `Feast in the hall: ${fmtTime((p.feastUntil - w.tick) / 20)} left (motivation +${FEAST.stability})` }));
           selPanel.append(h('div.sel-row.small', { text: `Payday in ${fmtTime(Math.max(0, (p.nextPayTick ?? 0) - w.tick) / 20)}: +${f.taxes} taxes from ${f.settlers} settlers${f.pay ? `, −${f.pay} pay for ${f.soldiers} soldiers` : ''}` }));
         }
@@ -907,6 +918,8 @@ export function createHud({ root, session, input, settings, actions, tips = true
 
   // --- command grid ------------------------------------------------------------------------------
   let cmdMode = 'auto'; // 'auto' | 'build'
+  let policyOpen = null; // Keep panel: null = open by itself after five minutes
+  let keepMore = false; // Keep buttons: upgrades, hands, research and feast stay folded at the start
   let buildTab = 'goods', lastTabHint = null, pickedTab = null, buildShown = false; // the open group of the build menu
   let confirmDemolish = 0;
   const SHORT = { 'Hold a feast': 'Feast', "Hunter's Hut": 'Hunter', 'Keen Axes': 'Axes', 'Braced Timber': 'Bracing', 'Tempered Blades': 'Blades', 'March Charter': 'Charter', 'Hire labourer': 'Hire', 'Back to work': 'Release', 'Upgrading…': 'Upgrading', 'Steel Mail': 'Mail', 'Veteran Drill': 'Drill', 'Kindle the Line': 'Kindle', 'Beacon Flare': 'Flare', 'Rekindle the Hearth': 'Rekindle', 'Hold position': 'Hold', 'Cancel construction': 'Cancel', 'Set rally point': 'Rally', 'Resume work': 'Resume', 'Pause work': 'Pause', 'Priority on': 'Priority', 'Click again to demolish': 'Confirm', "Woodcutter's Lodge": 'Lodge', 'Iron Mine': 'Mine' };
@@ -1055,8 +1068,11 @@ export function createHud({ root, session, input, settings, actions, tips = true
         return;
       }
       if (one.state !== 'active') return;
+      // at the start of a game the Keep offers only the essentials; the rest unlocks after five
+      // minutes, with the first study or when the current goal points at it ("More…" opens it earlier)
+      const fold = one.type === 'keep' && one.owner === PLAYER && !keepMore && w.tick < 5 * 1200 && !hl && !p.research && !TECH_ORDER.some((id) => p.techs[id]);
       // upgrade to the next level (or its progress)
-      const up = nextUpgrade(one);
+      const up = fold ? null : nextUpgrade(one);
       if (up || one.upgrade) {
         if (one.upgrade) cmdGrid.append(cmdButton({ ic: 'bracing', label: 'Upgrading…', tipTitle: `Upgrading to ${up ? up.name : ''}`, tip: up ? up.desc : '', progress: one.upgrade.progress, disabled: true, onClick: () => {} }));
         else {
@@ -1073,11 +1089,11 @@ export function createHud({ root, session, input, settings, actions, tips = true
           cmdGrid.append(cmdButton({ ic: 'settler', label: 'Hire labourer', tipTitle: `Hire a labourer (${HIRE_COST} Taler)`, tip: full ? 'No free housing — build Cottages first.' : p.res.taler < HIRE_COST ? `Not enough Taler. Taxes come in every payday.` : 'A labourer joins at once, straight from the Keep.', cost: { taler: HIRE_COST }, disabled: full || p.res.taler < HIRE_COST, onClick: () => input.issue({ type: 'hireSettler' }) }));
           // Hearthhands: bunk in the Keep (no house), build, carry and gather by hand; fed and paid
           const nh = handsOf(w, PLAYER), capH = handsCap(w, PLAYER), cantH = nh >= capH || !canAfford(w, PLAYER, HAND.cost);
-          cmdGrid.append(cmdButton({ ic: 'hearthhand', label: `Hire Hearthhand (${nh}/${capH})`, tipTitle: `Hire a Hearthhand (${HAND.cost.taler} Taler, ${HAND.wage} Taler wage each payday)`,
+          if (!fold) cmdGrid.append(cmdButton({ ic: 'hearthhand', label: `Hire Hearthhand (${nh}/${capH})`, tipTitle: `Hire a Hearthhand (${HAND.cost.taler} Taler, ${HAND.wage} Taler wage each payday)`,
             tip: nh >= capH ? 'Every bunk in the Keep is taken — upgrade the Keep for more.' : !canAfford(w, PLAYER, HAND.cost) ? 'Not enough Taler. Taxes come in every payday.' : 'A Hearthhand sleeps in the Keep, needs no house and eats with everyone. Builds, carries and fells trees or cuts stone by hand; never takes a workplace or joins the army.',
             cost: HAND.cost, disabled: cantH, onClick: () => input.issue({ type: 'hireHand' }) }));
         }
-        for (const id of TECH_ORDER) {
+        for (const id of fold ? [] : TECH_ORDER) {
           const t = TECHS[id];
           const done = p.techs[id];
           if (done) continue; // finished studies are listed in the Keep panel, not as buttons
@@ -1091,7 +1107,7 @@ export function createHud({ root, session, input, settings, actions, tips = true
             onClick: () => input.issue({ type: 'research', techId: id }),
           }));
         }
-        if (one.lit) {
+        if (one.lit && !fold) {
           const feasting = (p.feastUntil || 0) > w.tick;
           const rest = p.feastUntil ? p.feastUntil + FEAST.cooldown - w.tick : 0;
           const canFeast = canAfford(w, PLAYER, FEAST.cost);
@@ -1100,6 +1116,7 @@ export function createHud({ root, session, input, settings, actions, tips = true
           cmdGrid.append(cmdButton({ ic: 'feast', label: 'Hold a feast', tipTitle: 'Hold a feast', tip, cost: FEAST.cost, disabled: feasting || rest > 0 || !canFeast, onClick: () => input.issue({ type: 'feast' }) }));
         }
         cmdGrid.append(cmdButton({ ic: 'build', label: 'Build…', key: bb.buildMenu, tip: 'Open the construction menu.', highlight: hl && hl.startsWith('build'), onClick: () => { cmdMode = 'build'; dirtySel = true; } }));
+        if (fold) cmdGrid.append(cmdButton({ ic: 'bracing', label: 'More…', tip: 'Keep upgrades, Hearthhands, research and feasts. They open by themselves after five minutes.', onClick: () => { keepMore = true; dirtySel = true; forceCmd = true; } }));
         return;
       }
       if (one.type === 'barracks') {

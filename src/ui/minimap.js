@@ -54,7 +54,7 @@ export function createMinimap({ terrain, world, rts, onMoveOrder }) {
   const shroudCanvas = document.createElement('canvas');
   shroudCanvas.width = shroudCanvas.height = EXPLORE_GRID;
   const shroudCtx = shroudCanvas.getContext('2d');
-  { const img = shroudCtx.createImageData(EXPLORE_GRID, EXPLORE_GRID); for (let k = 0; k < img.data.length; k += 4) { img.data[k] = 12; img.data[k + 1] = 14; img.data[k + 2] = 18; } shroudCtx.putImageData(img, 0, 0); }
+  { const img = shroudCtx.createImageData(EXPLORE_GRID, EXPLORE_GRID); for (let k = 0; k < img.data.length; k += 4) { img.data[k] = 30; img.data[k + 1] = 36; img.data[k + 2] = 46; } shroudCtx.putImageData(img, 0, 0); }
   let timer = 0;
   function draw() {
     const w = world();
@@ -64,7 +64,7 @@ export function createMinimap({ terrain, world, rts, onMoveOrder }) {
     // unexplored land stays dark
     if (w.explored) {
       const img = shroudCtx.getImageData(0, 0, EXPLORE_GRID, EXPLORE_GRID);
-      for (let k = 0; k < EXPLORE_GRID * EXPLORE_GRID; k++) img.data[k * 4 + 3] = (w.explored[k >>> 5] & (1 << (k & 31))) ? 0 : 235;
+      for (let k = 0; k < EXPLORE_GRID * EXPLORE_GRID; k++) img.data[k * 4 + 3] = (w.explored[k >>> 5] & (1 << (k & 31))) ? 0 : 190;
       shroudCtx.putImageData(img, 0, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(shroudCanvas, 0, 0, SIZE, SIZE);
@@ -101,6 +101,8 @@ export function createMinimap({ terrain, world, rts, onMoveOrder }) {
       ctx.fillStyle = u.hero ? '#ffd27a' : u.owner === PLAYER ? '#7fe0ff' : u.owner === 'p3' ? '#b4dc78' : u.owner === RIVAL ? '#b98cf0' : '#ff7a5a';
       const r = u.hero || u.commander ? 2.4 : 1.5;
       ctx.beginPath(); ctx.arc(toPx(u.x), toPx(u.z), r, 0, Math.PI * 2); ctx.fill();
+      // hostile soldiers: a dark rim so they stand out on the terrain
+      if (u.owner !== PLAYER && u.owner !== 'p3' && u.owner !== RIVAL) { ctx.strokeStyle = 'rgba(40,6,2,0.95)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(toPx(u.x), toPx(u.z), r + 1.2, 0, Math.PI * 2); ctx.stroke(); }
     }
     // alert pings: a ring that widens where the alert happened (wall-clock: the frame time is capped)
     const now = performance.now();

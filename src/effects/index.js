@@ -183,7 +183,15 @@ export function createEffects({ scene, terrain, world, bus, quality, camera, red
   unsub.push(bus.on(EV.PRODUCTION_CYCLE, (d) => { emit('glint', d.x, heightAt(d.x, d.z) + 1.8, d.z, 2, 0.4, [0, 1, 0], 0.4); }));
   unsub.push(bus.on('keep:rekindled', ({ id }) => {
     const b = world().entities[id];
-    if (b) emit('ember', b.x + Math.sin(b.rot) * -2.2, heightAt(b.x, b.z) + 12.5, b.z + Math.cos(b.rot) * -2.2, 40, 1.5, [0, 3, 0], 2);
+    if (!b) return;
+    const hx = b.x + Math.sin(b.rot) * -2.2, hz = b.z + Math.cos(b.rot) * -2.2, hy = heightAt(b.x, b.z) + 12.5;
+    emit('ember', hx, hy, hz, 60, 1.8, [0, 3.5, 0], 2.4);
+    // a burst of flame and a wave of warm light rolling out over the settlement
+    emit('flare', hx, hy, hz, 24, 1.6, [0, 2.5, 0], 2);
+    emit('fire', hx, hy, hz, 30, 0.9, [0, 2.2, 0], 1);
+    rings.push({ x: b.x, z: b.z, r: 22, t: 0, dur: 1.4, color: '#ffd27a' });
+    rings.push({ x: b.x, z: b.z, r: 34, t: 0, dur: 2.2, color: '#ffb35c', disc: true });
+    flash.position.set(hx, hy, hz); flash.distance = 60; flashT = 1.6;
   }));
 
   // continuous emitters (chimneys, braziers, damage fires) evaluated a few times per second
@@ -300,7 +308,7 @@ export function createEffects({ scene, terrain, world, bus, quality, camera, red
       }
       arrows.count = na; stones.count = ns;
       flushInstances(arrows); flushInstances(stones);
-      if (flashT > 0) { flashT = Math.max(0, flashT - frame.dt); flash.intensity = 180 * flashT; } else flash.intensity = 0;
+      if (flashT > 0) { flashT = Math.max(0, flashT - frame.dt); flash.intensity = 180 * flashT; } else { flash.intensity = 0; flash.distance = 22; }
       // expanding ability rings
       for (let i = rings.length - 1; i >= 0; i--) {
         const r = rings[i];

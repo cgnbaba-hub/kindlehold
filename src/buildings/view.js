@@ -330,8 +330,8 @@ export function createBuildingsView({ scene, terrain, world, renderer, sky }) {
         const dz = b.type === 'keep' ? (fh ? fh[2] : -2.2) : b.type === 'tower' ? 1.2 : BUILDINGS[b.type].radius * 0.9;
         const c = Math.cos(b.rot || 0), sn = Math.sin(b.rot || 0);
         l.position.set(b.x + dz * sn, r.root.position.y + hy, b.z + dz * c);
-        l.intensity = night * (b.type === 'keep' ? 60 : 22) * (0.9 + 0.1 * Math.sin(frame.time * 9 + i * 2));
-        l.distance = b.type === 'keep' ? 26 : 14;
+        l.intensity = night * (b.type === 'keep' ? 110 : 28) * (0.9 + 0.1 * Math.sin(frame.time * 9 + i * 2));
+        l.distance = b.type === 'keep' ? 44 : 16;
       }
     },
     cameraTarget: null,
