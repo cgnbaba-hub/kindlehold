@@ -436,7 +436,18 @@ button { font: inherit; color: inherit; }
 .cine-line span { color: var(--ink-dim); font-size: 0.9em; }
 .cine-portrait { flex: none; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; border: 2px solid var(--brass); }
 .cine-portrait svg { display: block; }
-.cine-skip { font-size: 0.8em; color: var(--ink-dim); white-space: nowrap; }
+.cine-skip { font-size: 1em; font-weight: 700; color: var(--ink); white-space: nowrap; padding: 7px 14px; border: 1px solid var(--brass); border-radius: 6px; background: rgba(201, 164, 92, 0.14); animation: cineHint 1.8s ease-in-out infinite; }
+@keyframes cineHint { 50% { background: rgba(201, 164, 92, 0.32); } }
+.reduced-motion .cine-skip { animation: none; }
+/* persistent hero nameplate */
+.hud > .hero-mark { position: absolute; left: 0; top: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; border: 0; background: none; cursor: pointer; font: 700 0.9em var(--sans); color: #fff3cf; text-shadow: 0 1px 2px #000; }
+.hero-mark[hidden] { display: none; }
+.hero-mark-name { padding: 1px 9px; border-radius: 10px; background: rgba(20, 56, 66, 0.82); border: 1px solid #7fd0d8; white-space: nowrap; }
+.hero-mark-arrow { font-size: 0.8em; line-height: 0.9; color: #7fd0d8; }
+.hero-mark.off .hero-mark-arrow { display: none; }
+.hero-mark.off .hero-mark-name { border-color: var(--brass); box-shadow: 0 0 8px rgba(127, 208, 216, 0.6); }
+.res-label { text-transform: none; }
+.stab .res-text { gap: 2px; }
 @keyframes cineIn { from { opacity: 0; } to { opacity: 1; } }
 /* campaign chapters */
 .chapter-list { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
