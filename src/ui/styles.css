@@ -547,3 +547,24 @@ button { font: inherit; color: inherit; }
 /* Keep panel: taxes, rations and idle hands fold away at the start */
 .keep-policy { margin-top: 6px; }
 .keep-policy summary { cursor: pointer; font-size: 0.9em; color: var(--brass); padding: 2px 0; }
+
+/* settings: expert section, closed by default */
+.expert-box { margin-top: 10px; }
+.expert-box summary { cursor: pointer; color: var(--brass); font-size: 0.9em; padding: 2px 0; }
+
+/* map editor: plain-language legend */
+.ed-legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.82em; color: var(--ink-dim); }
+.ed-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.ed-swatch { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.5); flex: none; }
+
+/* narrow windows (<= 1100 px): ribbon on the left wraps within its half, the top bar moves to the right,
+   the objectives sit below it, so nothing overlaps */
+@media (max-width: 1100px) {
+  .ribbon { flex-wrap: wrap; max-width: calc(50vw - 24px); }
+  .topbar { left: auto; right: 12px; transform: none; max-width: calc(50vw - 24px); flex-wrap: wrap; justify-content: flex-end; }
+  .clock-text { min-width: 0; }
+  .objectives { top: 64px; width: min(calc(250px * var(--ui-scale, 1)), calc(50vw - 24px)); max-height: 30vh; }
+  .night-skip { left: auto; right: 12px; transform: none; top: auto; bottom: calc(200px * var(--ui-scale, 1)); }
+  .dialogue { width: min(620px, 80vw); top: auto; bottom: calc(210px * var(--ui-scale, 1)); }
+  .advisor { width: min(300px, 40vw); }
+}
