@@ -12,6 +12,10 @@ trees, farm, fish, mine, cook and carry. Written in plain JavaScript on Three.js
 |---|---|
 | ![The army on the march](docs/screenshots/readme-army.png) | ![Campaign chapters](docs/screenshots/campaign-menu.png) |
 
+## Status
+
+Kindlehold is a playable demo in development.
+
 ## What is in it
 
 - **Economy in the spirit of the classic settler games:** woodcutters, quarries, farms, mines,
