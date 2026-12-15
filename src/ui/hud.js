@@ -8,6 +8,7 @@ import { paydayForecast, TAX_LEVELS, HIRE_COST, RATIONS, FEAST, censusOf, HAND, 
 import { POI_INFO, TRADES, poiName, priceOf } from '../pois/index.js';
 import { createMinimap } from './minimap.js';
 import { createFloaters } from './floaters.js';
+import { createHeroMarker } from './hero-marker.js';
 import { all } from '../world/world.js';
 import { PLAYER, EV, RESOURCES, RIVAL } from '../core/contracts.js';
 import { rivalOf } from '../rival/defs.js';
@@ -76,6 +77,8 @@ export function createHud({ root, session, input, settings, actions, tips = true
   root.append(hud);
   // "+4 timber" rising from workplaces as batches are finished
   const floaters = createFloaters({ root: hud, session });
+  // a permanent nameplate over the hero; a click jumps the camera to her and selects her
+  const heroMark = createHeroMarker({ root: hud, session, onPick: (id) => { const u = world().entities[id]; if (u) { session.rc.rts.focus(u.x, u.z); input.setSelection([id]); } } });
 
   // --- top-left: resource ribbon -------------------------------------------------
   const resEls = {};
@@ -96,7 +99,7 @@ export function createHud({ root, session, input, settings, actions, tips = true
   const idleVal = h('span.res-rate', { text: '' });
   const popEl = h('div.res', { 'data-tip-title': 'Your people', 'data-tip': 'People / housing. Build Cottages for more housing. Idle = labourers free to haul and build.', tabindex: 0 }, [icon('pop'), h('div.res-text', {}, [popVal, idleVal])]);
   const stabBar = h('div.meter-fill');
-  const stabEl = h('div.res.stab', { 'data-tip-title': 'Motivation', 'data-tip': 'Motivated townsfolk work faster. Below 30 no newcomers arrive; below 15 settlers start to leave.', tabindex: 0 }, [icon('stability'), h('div.meter', {}, [stabBar])]);
+  const stabEl = h('div.res.stab', { 'data-tip-title': 'Motivation', 'data-tip': 'Motivated townsfolk work faster. Below 30 no newcomers arrive; below 15 settlers start to leave.', tabindex: 0 }, [icon('stability'), h('div.res-text', {}, [h('span.res-rate.res-label', { text: 'Motivation' }), h('div.meter', {}, [stabBar])])]);
   let motTip = '';
   ribbon.append(popEl, stabEl);
   hud.append(ribbon, goodsRibbon);
@@ -1133,6 +1136,7 @@ export function createHud({ root, session, input, settings, actions, tips = true
     t += dt; slow += dt;
     pumpMessages(dt);
     floaters.update(dt);
+    heroMark.update();
     minimap.update(dt);
     // drag box
     const st = input.state;
@@ -1181,7 +1185,7 @@ export function createHud({ root, session, input, settings, actions, tips = true
       if (resEls[r].rate.className !== rc) resEls[r].rate.className = rc; // untouched DOM is not repainted
     }
     if (goodsRibbon.hidden === goods) { goodsRibbon.hidden = !goods; hud.classList.toggle('has-goods', goods); }
-    setText(popVal, `${p.housed ?? p.pop}/${p.popCap}${p.hands ? ` +${p.hands}` : ''}`);
+    setText(popVal, `${p.housed ?? p.pop}/${p.popCap} homes`);
     { const c = censusOf(w, PLAYER); const tip = `${censusLines(c).join('\n')}\nClick for the full list.`; if (popEl.getAttribute('data-tip') !== tip) popEl.setAttribute('data-tip', tip); }
     renderPeople();
     renderDiplomacy();
@@ -1195,7 +1199,7 @@ export function createHud({ root, session, input, settings, actions, tips = true
     advisor.classList.toggle('blink', blinkTick === 0 && !document.documentElement.classList.contains('reduced-motion'));
     if (adviceTimer >= 12) { adviceTimer = 0; adviceIdx++; updateAdvisor(true); } else updateAdvisor();
     const idle = all(w, 'settler').filter((s) => s.owner === PLAYER && !s.job).length;
-    setText(idleVal, `${idle} labourers`);
+    setText(idleVal, `${idle} labourers${p.hands ? ` (${p.hands} hearthhands)` : ''}`);
     popEl.classList.toggle('warn', (p.housed ?? p.pop) >= p.popCap);
     stabBar.style.width = `${Math.round(p.stability)}%`;
     stabBar.className = `meter-fill ${p.stability < 30 ? 'bad' : p.stability < 55 ? 'mid' : 'good'}`;
@@ -1256,6 +1260,6 @@ export function createHud({ root, session, input, settings, actions, tips = true
     toggleHelp: () => toggleHelp(),
     undo: () => undo(),
     selectionChanged() { cmdMode = 'auto'; dirtySel = true; },
-    dispose() { unsub.forEach((u) => u()); floaters.dispose(); hud.remove(); root.classList.remove('tip-on'); },
+    dispose() { unsub.forEach((u) => u()); floaters.dispose(); heroMark.dispose(); hud.remove(); root.classList.remove('tip-on'); },
   };
 }

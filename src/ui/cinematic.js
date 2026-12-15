@@ -10,7 +10,7 @@ export function playCinematic({ root, rts, scenario, reducedMotion = false, onDo
   const speakerBox = h('div.cine-line');
   const el = h('div.cinematic', { role: 'dialog', 'aria-label': `${scenario.title} — introduction` }, [
     h('div.cine-bar.top', {}, [h('div.cine-title', {}, [scenario.chapter ? h('span.cine-chapter', { text: `Chapter ${scenario.chapter}` }) : null, h('strong', { text: scenario.title })].filter(Boolean))]),
-    h('div.cine-bar.bottom', {}, [speakerBox, h('span.cine-skip', { text: 'Click or press any key to skip' })]),
+    h('div.cine-bar.bottom', {}, [speakerBox, h('span.cine-skip', { text: 'Click or press any key to continue ▸' })]),
   ]);
   root.append(el);
   const start = { ...rts.serialize() };
