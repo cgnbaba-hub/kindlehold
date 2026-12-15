@@ -606,6 +606,12 @@ export function createHud({ root, session, input, settings, actions, tips = true
   hud.addEventListener('pointerout', (ev) => { if (tipTarget && !tipTarget.contains(ev.relatedTarget)) { tooltip.hidden = true; tipTarget = null; } });
   hud.addEventListener('focusin', (ev) => { const el = ev.target.closest && ev.target.closest('[data-tip]'); if (el) { const r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.top); } });
   hud.addEventListener('focusout', () => { tooltip.hidden = true; });
+  // A tooltip must not outlive its element: a click (placing a building, picking a tab) often
+  // re-renders the panel, so no pointerout ever arrives and the card would stay stuck.
+  const dropTip = () => { tooltip.hidden = true; tipTarget = null; };
+  window.addEventListener('pointerdown', dropTip, true);
+  window.addEventListener('keydown', dropTip, true);
+  hud.addEventListener('pointermove', () => { if (tipTarget && !tipTarget.isConnected) dropTip(); });
 
   function toast(text, kind = 'info') {
     const t = h(`div.toast.toast-${kind}`, { text });

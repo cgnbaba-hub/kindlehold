@@ -14,7 +14,7 @@ import { FACTIONS } from '../ai/factions.js';
 import { createMapEditor } from '../editor/editor-ui.js';
 import { listMaps } from '../editor/storage.js';
 
-function focusFirst(el) { const f = el.querySelector('button:not([disabled]), [tabindex="0"], input, select'); if (f) f.focus(); }
+function focusFirst(el) { const f = el.querySelector('button:not([disabled]), [tabindex="0"], input, select'); if (f) f.focus({ preventScroll: true }); }
 
 function screen(cls, children, { onEsc } = {}) {
   const el = h(`div.screen.${cls}`, { role: 'dialog', 'aria-modal': 'true' }, children);
@@ -362,12 +362,23 @@ export function createMenus({ root, settings, onSettingsChange, graphicsInfo = (
       ['wren', 'Wren Fenmore (from chapter 6)', 'F: Arrow Storm (arrows rain on a circle). G: Hunter\'s Mark (marked enemies take 30% more damage; reveals the land). She sees further than anyone.'],
       ['warhall', 'Win', 'Survive the Rustfang raid, then destroy the Warhall at the ford fort. Lose the Keep and the scenario is lost.'],
     ];
-    return show(screen('sub-menu', [backdrop(), h('div.menu-card.wide', {}, [
+    // sections start at these rows (by icon id); the text itself is unchanged
+    const sectionAt = { rekindle: 'Getting started', storehouse: 'Transport', hearthhand: 'People', mill: 'Production', shield: 'Army and heroes', warhall: 'Goal' };
+    const body = [];
+    let list = null;
+    for (const [ic, t, d] of rows) {
+      if (sectionAt[ic]) { body.push(h('h3', { text: sectionAt[ic] })); list = h('ul.howto'); body.push(list); }
+      list.append(h('li', {}, [icon(ic, 'icon icon-md'), h('div', {}, [h('strong', { text: t }), h('p', { text: d })])]));
+    }
+    const card = h('div.menu-card.wide', {}, [
       h('h2', { text: 'How to play' }),
-      h('ul.howto', {}, rows.map(([ic, t, d]) => h('li', {}, [icon(ic, 'icon icon-md'), h('div', {}, [h('strong', { text: t }), h('p', { text: d })])]))),
+      ...body,
       menuButton('Replay the interactive tutorial next game', () => { settings.tutorialDone = false; onSettingsChange(settings); onBack(); }),
       menuButton('Back', onBack, { primary: true }),
-    ])], { onEsc: onBack }));
+    ]);
+    const el = show(screen('sub-menu', [backdrop(), card], { onEsc: onBack }));
+    card.scrollTop = 0;
+    return el;
   }
 
   function credits({ onBack }) {
