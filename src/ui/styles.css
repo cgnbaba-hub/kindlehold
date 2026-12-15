@@ -126,6 +126,8 @@ button { font: inherit; color: inherit; }
 .advisor { position: absolute; left: 12px; bottom: calc(238px * var(--ui-scale, 1)); width: min(340px, 30vw); display: flex; gap: 10px; align-items: flex-end; padding: 8px 10px 8px 8px; cursor: pointer; }
 .advisor:hover, .advisor:focus-visible { border-color: var(--brass); }
 .tutorial-on .advisor, .tip-on .advisor { visibility: hidden; }
+/* one instruction at a time: while the tutorial coaches, the objective hints stay quiet */
+.tutorial-on .obj-hint { display: none; }
 .advisor-frame { position: relative; flex: none; width: 76px; height: 84px; border-radius: 10px; overflow: hidden; border: 3px solid var(--ok, #8fbf73); box-shadow: 0 0 0 2px rgba(0,0,0,0.55), 0 4px 10px rgba(0,0,0,0.4); background: #1e1914; }
 .advisor[data-mood="mid"] .advisor-frame { border-color: #c9c47a; } .advisor[data-mood="warn"] .advisor-frame { border-color: var(--warn, #e0b04a); } .advisor[data-mood="bad"] .advisor-frame { border-color: var(--bad, #d86a4f); }
 .advisor-avatar, .advisor-avatar svg { display: block; width: 100%; height: 100%; }
@@ -306,7 +308,7 @@ button { font: inherit; color: inherit; }
 .loading .boot-bar { margin: 16px auto 0; }
 
 /* project-authored CSS title backdrop (no image files) */
-.backdrop { position: absolute; inset: 0; overflow: hidden; z-index: 0; background: #151a17; }
+.backdrop { position: absolute; inset: 0; overflow: hidden; z-index: 0; background: radial-gradient(ellipse at 50% 40%, #4a5a4c 0%, #2c3a33 60%, #212b28 100%); }
 .bd-sky { position: absolute; inset: 0; background:
   radial-gradient(1.5px 1.5px at 12% 14%, rgba(255,255,255,0.8), transparent 60%), radial-gradient(1px 1px at 28% 8%, rgba(255,255,255,0.7), transparent 60%),
   radial-gradient(1.2px 1.2px at 47% 18%, rgba(255,255,255,0.6), transparent 60%), radial-gradient(1px 1px at 66% 6%, rgba(255,255,255,0.8), transparent 60%),
@@ -373,7 +375,7 @@ button { font: inherit; color: inherit; }
 
 /* rendered title backdrop (the game's own engine, see scripts/assets/render-menu-art.mjs) */
 .bd-image { position: absolute; inset: 0; background: url('./assets/menu-backdrop.jpg') center / cover no-repeat; filter: saturate(1.05); }
-.bd-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(10,12,14,0.15) 0%, rgba(10,12,14,0.55) 80%), linear-gradient(180deg, rgba(10,12,14,0.35), rgba(10,12,14,0.1) 40%, rgba(10,12,14,0.6)); }
+.bd-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(10,12,14,0.05) 0%, rgba(10,12,14,0.38) 80%), linear-gradient(180deg, rgba(10,12,14,0.22), rgba(10,12,14,0.05) 40%, rgba(10,12,14,0.42)); }
 .reduced-motion .bd-image { animation: none; }
 @keyframes bdDrift { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
 .bd-image { animation: bdDrift 40s ease-in-out infinite alternate; }
@@ -541,3 +543,7 @@ button { font: inherit; color: inherit; }
 .ed-mapname { flex: 1; }
 .ed-text { width: 100%; box-sizing: border-box; font: 0.8em ui-monospace, monospace; background: var(--slate-700); color: var(--ink); border: 1px solid var(--brass-dim); border-radius: 6px; padding: 6px; }
 @media (max-width: 900px) { .map-editor { grid-template-columns: 1fr; grid-template-rows: auto auto auto; overflow: auto; } .ed-tools { flex-direction: row; flex-wrap: wrap; } }
+
+/* Keep panel: taxes, rations and idle hands fold away at the start */
+.keep-policy { margin-top: 6px; }
+.keep-policy summary { cursor: pointer; font-size: 0.9em; color: var(--brass); padding: 2px 0; }
