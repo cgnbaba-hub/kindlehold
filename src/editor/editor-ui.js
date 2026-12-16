@@ -38,6 +38,7 @@ const TOOLS = [
   ['start', 'Your Keep', 'Seats', 'Where your town begins.'],
   ['camp', 'Enemy seat', 'Seats', 'Where the lord\'s seat (or the rival town) stands.'],
 ];
+const POI_NAMES = { trader: 'Trader', cairn: 'Cairn', ruin: 'Ruin', hamlet: 'Hamlet' };
 // map list -> kind of selection
 const KIND_OF = { hills: 'hill', flats: 'flat', lakes: 'lake', forests: 'forest', rocks: 'rocks', ironVeins: 'iron', saltPans: 'salt', pois: 'poi', fords: 'ford' };
 
@@ -131,7 +132,7 @@ export function createMapEditor({ initial = null, mapId = null, onPlay, onBack }
     m.rocks.forEach((c, i) => { dot(c.x, c.z, 4 + c.count, '#b8b4aa', isSel({ list: 'rocks', i }) ? '#ffd27a' : '#55524c'); });
     m.ironVeins.forEach((p, i) => dot(p.x, p.z, 6, '#e07a3a', isSel({ list: 'ironVeins', i }) ? '#ffd27a' : '#fff0dc'));
     m.saltPans.forEach((p, i) => dot(p.x, p.z, 6, '#f4f4ec', isSel({ list: 'saltPans', i }) ? '#ffd27a' : '#8a8a80'));
-    m.pois.forEach((p, i) => { dot(p.x, p.z, 8, '#2a2f36', isSel({ list: 'pois', i }) ? '#ffd27a' : '#c9a45c'); label(p.x, p.z, p.type[0].toUpperCase(), '#f0d79a'); });
+    m.pois.forEach((p, i) => { dot(p.x, p.z, 8, '#2a2f36', isSel({ list: 'pois', i }) ? '#ffd27a' : '#c9a45c'); label(p.x, p.z + 13, POI_NAMES[p.type] || p.type, '#f0d79a'); });
     for (const [seat, color, text] of [['playerStart', '#4fb0dc', 'You'], ['enemyCamp', '#e0604a', 'Foe']]) {
       const s = m[seat];
       ctx.fillStyle = color; ctx.fillRect(toPx(s.x) - 9, toPx(s.z) - 9, 18, 18);
@@ -393,10 +394,16 @@ export function createMapEditor({ initial = null, mapId = null, onPlay, onBack }
     });
     toolBtns.append(b);
   }
+  const legendEl = h('ul.ed-legend', { 'aria-label': 'Map legend' }, [
+    ['#b89a6a', 'Road'], ['#a8dcf4', 'River'], ['#bfe8f8', 'Ford (shallow crossing)'], ['#3f8a3f', 'Forest (number of trees)'],
+    ['#b8b4aa', 'Rocks'], ['#e07a3a', 'Iron vein'], ['#f4f4ec', 'Salt pan'], ['#c9a45c', 'Place: trader, cairn, ruin, hamlet'],
+    ['#e6d6a8', 'Flat ground for building'], ['#e8e2d2', 'Hill (+ = higher) or hollow (− = lower), number is the height'],
+    ['#4fb0dc', 'Your Keep'], ['#e0604a', 'Enemy seat'],
+  ].map(([c, t]) => h('li', {}, [h('span.ed-swatch', { style: { background: c }, 'aria-hidden': 'true' }), t])));
   renderTerrain();
   const el = h('div.map-editor', {}, [
     h('div.ed-left', {}, [toolBtns]),
-    h('div.ed-center', {}, [canvas, h('div.ed-under', {}, [undoBtn, redoBtn, statusEl])]),
+    h('div.ed-center', {}, [canvas, h('div.ed-under', {}, [undoBtn, redoBtn, statusEl]), legendEl]),
     h('div.ed-right.panel', {}, [
       h('label.ed-label', { text: 'Name' }), nameIn,
       propsEl, terrainBox,
