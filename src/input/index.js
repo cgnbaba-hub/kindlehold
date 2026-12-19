@@ -370,6 +370,7 @@ export function createInput({ canvas, rc, sim, terrain, settings, hooks = {} }) 
       case b.buildMenu: if (hooks.onBuildMenu) hooks.onBuildMenu(); break;
       case b.focusSelection: ev.preventDefault(); focusSelection(); break;
       case b.focusKeep: { const k = all(world(), 'building').find((x) => x.type === 'keep' && x.owner === PLAYER); if (k) cam.focus(k.x, k.z); break; }
+      case b.focusHero: focusHero(); break;
       case b.quickSave: ev.preventDefault(); if (hooks.onQuickSave) hooks.onQuickSave(); break;
       case b.quickLoad: ev.preventDefault(); if (hooks.onQuickLoad) hooks.onQuickLoad(); break;
       case b.diagnostics: ev.preventDefault(); if (hooks.onDiagnostics) hooks.onDiagnostics(); break;
@@ -383,6 +384,15 @@ export function createInput({ canvas, rc, sim, terrain, settings, hooks = {} }) 
   function onKeyUp(ev) { keys.delete(ev.code); }
   function onBlur() { keys.clear(); state.down = null; state.box = null; }
   function onLeave() { state.mouse.inside = false; }
+
+  // view only: select the player's hero and glide the camera to her; no command reaches the simulation
+  function focusHero() {
+    const hero = all(world(), 'unit').find((u) => u.owner === PLAYER && u.hero && !u.dead);
+    if (!hero) return false;
+    setSelection([hero.id]);
+    cam.focus(hero.x, hero.z);
+    return true;
+  }
 
   function focusSelection() {
     const sel = selection();
@@ -406,7 +416,7 @@ export function createInput({ canvas, rc, sim, terrain, settings, hooks = {} }) 
     id: 'input',
     kind: 'view',
     state,
-    pickGround, pickEntity, startPlacement, startRoad, cancelMode, beginTarget, setSelection, focusSelection, issue,
+    pickGround, pickEntity, startPlacement, startRoad, cancelMode, beginTarget, setSelection, focusSelection, focusHero, issue,
     render(alpha, frame) {
       const b = bindings();
       const speed = (settings.cameraSpeed || 1) * 55 * frame.dt;
