@@ -15,7 +15,7 @@ export const BINDING_LABELS = {
   rotateLeft: 'Rotate camera left', rotateRight: 'Rotate camera right', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
   attackMove: 'Attack-move', patrol: 'Patrol', stop: 'Stop', hold: 'Hold position',
   abilityFlare: 'Maren: Beacon Flare', abilityKindle: 'Maren: Kindle the Line',
-  buildMenu: 'Open build menu', focusSelection: 'Centre on selection', focusKeep: 'Centre on the Keep', focusHero: 'Select Maren and centre on her',
+  buildMenu: 'Open build menu', focusSelection: 'Centre on selection', focusKeep: 'Centre on the Keep', focusHero: 'Select Maren / Wren in turn and centre on her',
   quickSave: 'Quick save', quickLoad: 'Quick load', pause: 'Pause / menu', speedUp: 'Faster game speed', speedDown: 'Slower game speed',
   diagnostics: 'Diagnostics (performance log)', economy: 'Economy overview', help: 'Controls overview',
 };

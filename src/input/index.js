@@ -385,10 +385,16 @@ export function createInput({ canvas, rc, sim, terrain, settings, hooks = {} }) 
   function onBlur() { keys.clear(); state.down = null; state.box = null; }
   function onLeave() { state.mouse.inside = false; }
 
-  // view only: select the player's hero and glide the camera to her; no command reaches the simulation
+  // view only: select the player's next hero (Maren, then Wren, then Maren again) and glide the
+  // camera to her; no command reaches the simulation. With a single hero it just selects her.
+  let lastHeroId = null;
   function focusHero() {
-    const hero = all(world(), 'unit').find((u) => u.owner === PLAYER && u.hero && !u.dead);
-    if (!hero) return false;
+    const heroes = all(world(), 'unit').filter((u) => u.owner === PLAYER && u.hero && !u.dead)
+      .sort((a, b) => (a.type === 'maren' ? 0 : 1) - (b.type === 'maren' ? 0 : 1) || a.id - b.id);
+    if (!heroes.length) return false;
+    const at = heroes.findIndex((u) => u.id === lastHeroId);
+    const hero = heroes[(at + 1) % heroes.length];
+    lastHeroId = hero.id;
     setSelection([hero.id]);
     cam.focus(hero.x, hero.z);
     return true;
