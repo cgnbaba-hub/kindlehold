@@ -397,6 +397,7 @@ export function createInput({ canvas, rc, sim, terrain, settings, hooks = {} }) 
     lastHeroId = hero.id;
     setSelection([hero.id]);
     cam.focus(hero.x, hero.z);
+    if (hooks.onToast) hooks.onToast(`${hero.type.charAt(0).toUpperCase()}${hero.type.slice(1)} selected`, 'info', 'hero', 1600);
     return true;
   }
 

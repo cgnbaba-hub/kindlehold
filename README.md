@@ -102,6 +102,7 @@ scenes), `?figs=classic` (the earlier procedural figures), `?post=off` (no post-
 | Move / attack | Right-click |
 | Camera | Right-drag the map · arrow keys · Q/E or middle-drag to rotate · wheel to zoom |
 | Hero abilities | F · G |
+| Select Maren / Wren in turn (centres the camera, shows the name) | M |
 | Build menu · centre selection · centre Keep | B · Space · Home |
 | Game speed · pause | [ / ] · Esc |
 | Quick save · quick load · diagnostics | F5 · F9 · F3 |
