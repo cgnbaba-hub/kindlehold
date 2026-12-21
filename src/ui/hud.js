@@ -613,11 +613,15 @@ export function createHud({ root, session, input, settings, actions, tips = true
   window.addEventListener('keydown', dropTip, true);
   hud.addEventListener('pointermove', () => { if (tipTarget && !tipTarget.isConnected) dropTip(); });
 
-  function toast(text, kind = 'info') {
+  // `key` makes a toast replace its predecessor (e.g. rapid hero switching) instead of stacking.
+  const keyed = new Map();
+  function toast(text, kind = 'info', key = null, ms = 2600) {
     const t = h(`div.toast.toast-${kind}`, { text });
+    if (key) { const old = keyed.get(key); if (old) { old.el.remove(); clearTimeout(old.timer); } }
     toasts.append(t);
     while (toasts.children.length > 4) toasts.firstChild.remove();
-    setTimeout(() => t.remove(), 2600);
+    const timer = setTimeout(() => { t.remove(); if (key && keyed.get(key)?.el === t) keyed.delete(key); }, ms);
+    if (key) keyed.set(key, { el: t, timer });
   }
 
   // --- event feeds ---------------------------------------------------------------------------

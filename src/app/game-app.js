@@ -115,7 +115,7 @@ export async function startApp(params) {
           onUndo: () => hud && hud.undo(),
           onSelection: () => { if (hud) hud.selectionChanged(); if (session) session.audio.ui(); },
           onMarker: (k, x, z) => session && session.marker(k, x, z),
-          onToast: (t) => hud && hud.toast(t),
+          onToast: (t, kind, key, ms) => hud && hud.toast(t, kind, key, ms),
           onQuickSave: () => doSave('quick'),
           onQuickLoad: () => startGame({ slot: 'quick' }),
           onDiagnostics: () => diagnostics && diagnostics.toggle(),
